@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics: Acceleration & Motion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 1);
+            transition: transform 0.2s ease;
+        }
+
+        .formula-box {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .feedback {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .strobe-container {
+            position: relative;
+            height: 400px;
+            width: 100px;
+            background: #0f172a;
+            border-radius: 8px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 7px 7px, #ffffff, #94a3b8);
+            border-radius: 50%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .orbit-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .orbit-path {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed #cbd5e1;
+            border-radius: 50%;
+        }
+
+        .orbiting-ball {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #ef4444;
+            border-radius: 50%;
+            top: -7.5px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: rotate 4s linear infinite;
+            transform-origin: 50% 107.5px;
+        }
+
+        @keyframes rotate {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="bg-indigo-900 text-white py-16 px-6 relative overflow-hidden">
+        <div class="max-w-4xl mx-auto relative z-10">
+            <h1 class="text-5xl font-bold mb-4">Acceleration</h1>
+            <p class="text-xl text-indigo-200 mb-8 italic">Stematrix.co.uk Physics Series</p>
+            
+            <div class="grid md:grid-cols-2 gap-8 bg-white/10 p-6 rounded-xl backdrop-blur-sm">
+                <div>
+                    <h2 class="text-lg font-semibold mb-3 border-b border-white/20 pb-2">Learning Objectives</h2>
+                    <ul class="list-disc list-inside space-y-2 text-indigo-100">
+                        <li>Describe and calculate acceleration</li>
+                        <li>Apply the equation of motion for constant acceleration</li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="text-lg font-semibold mb-3 border-b border-white/20 pb-2">Keywords</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-indigo-700 px-3 py-1 rounded-full text-sm">Acceleration</span>
+                        <span class="bg-indigo-700 px-3 py-1 rounded-full text-sm">Uniform acceleration</span>
+                        <span class="bg-indigo-700 px-3 py-1 rounded-full text-sm">m/s²</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <svg class="absolute bottom-0 right-0 w-64 opacity-20" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#FFFFFF" d="M44.7,-76.4C58.3,-69.2,70.1,-57.4,78.6,-43.3C87.1,-29.2,92.3,-12.8,91.3,3.3C90.3,19.4,83.1,35.2,72.4,48.2C61.7,61.2,47.5,71.4,32.3,77.3C17.1,83.2,0.9,84.8,-15.5,81.3C-31.9,77.8,-48.5,69.2,-61.6,56.5C-74.7,43.8,-84.3,27,-87.4,9.6C-90.5,-7.8,-87.1,-25.8,-77.9,-40.1C-68.7,-54.4,-53.7,-64.9,-38.5,-71.4C-23.3,-77.9,-7.8,-80.4,7.8,-80.4C23.4,-80.4,31.1,-83.6,44.7,-76.4Z" transform="translate(100 100)" />
+        </svg>
+    </header>
+
+    <main class="max-w-4xl mx-auto py-12 px-6 space-y-16">
+
+        <!-- Section 1: Basics -->
+        <section id="basics">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">1</div>
+                <h2 class="text-3xl font-bold">What is Acceleration?</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="space-y-4">
+                    <p class="text-lg leading-relaxed">Acceleration is the <strong>change in velocity per unit time</strong>. It is a <strong>vector quantity</strong>.</p>
+                    <div class="formula-box">
+                        <div class="text-center mb-2">Formula</div>
+                        <div class="text-2xl text-center">$a = \frac{\Delta v}{\Delta t} = \frac{v - u}{t}$</div>
+                        <div class="mt-4 text-sm text-slate-400">v = final velocity | u = initial velocity | Unit: <strong>m/s²</strong></div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold mb-3 text-indigo-600 uppercase text-xs tracking-wider">Worked Example</h3>
+                    <p class="text-sm mb-4">Calculate the acceleration of a train that speeds from rest to 60m/s in 5s.</p>
+                    <div class="bg-slate-50 p-4 rounded border-l-4 border-indigo-500 font-mono text-sm space-y-2">
+                        <div>$a = \frac{60-0}{5} = 12 \text{ m/s²}$</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Check 1: Auto Marking -->
+        <section class="bg-slate-100 p-8 rounded-2xl shadow-inner">
+            <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Progress Check 1
+            </h3>
+            <div class="grid gap-6">
+                <!-- Q1 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">1. Calculate acceleration: car speeds from 20m/s to 40m/s in 8s.</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-1-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s²</span>
+                        <button onclick="checkAnswer('q1-1', 2.5)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-1-fb" class="feedback"></div>
+                </div>
+                <!-- Q2 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">2. Calculate acceleration: train from rest to 216km/h in 15s. (Convert km/h to m/s first!)</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-2-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s²</span>
+                        <button onclick="checkAnswer('q1-2', 4)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-2-fb" class="feedback"></div>
+                </div>
+                <!-- Q3 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">3. Calculate deceleration: cyclist slows from 12m/s to 9m/s in 5s. (Enter positive value)</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-3-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s²</span>
+                        <button onclick="checkAnswer('q1-3', 0.6)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-3-fb" class="feedback"></div>
+                </div>
+                <!-- Q4 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">4. Calculate change in velocity ($\Delta v$): rocket at 90m/s² for 5 mins.</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-4-val" placeholder="Your answer" class="border rounded p-2 w-40 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q1-4', 27000)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-4-fb" class="feedback"></div>
+                </div>
+                <!-- Q5 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">5. Calculate final speed ($v$): car from 25m/s at 4m/s² for 6s.</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-5-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q1-5', 49)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-5-fb" class="feedback"></div>
+                </div>
+                <!-- Q6 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">6. Calculate initial velocity ($u$): train slowed to 30m/s at 7m/s² deceleration in 10s.</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-6-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q1-6', 100)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-6-fb" class="feedback"></div>
+                </div>
+                <!-- Q7 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">7. Calculate time ($t$): runner speeds from 2m/s to 10m/s at 1.6m/s².</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-7-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">s</span>
+                        <button onclick="checkAnswer('q1-7', 5)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-7-fb" class="feedback"></div>
+                </div>
+                <!-- Q8 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">8. Calculate time ($t$): aeroplane from 50m/s to 300m/s at 40m/s².</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q1-8-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">s</span>
+                        <button onclick="checkAnswer('q1-8', 6.25)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q1-8-fb" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Constant Acceleration -->
+        <section id="constant">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">2</div>
+                <h2 class="text-3xl font-bold">Constant / Uniform Acceleration</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <p class="text-lg leading-relaxed">Velocity changes at a constant rate. Used in free-fall and linear engine boosts.</p>
+                    <div class="formula-box">
+                        <div class="text-center mb-2">Equation of Motion</div>
+                        <div class="text-2xl text-center">$v^2 - u^2 = 2as$</div>
+                        <div class="mt-4 text-sm text-slate-400">s = displacement (distance)</div>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-xl flex flex-col items-center">
+                    <h3 class="font-bold mb-4 text-sm">Strobe Visualization (Ball Drop)</h3>
+                    <div class="strobe-container" id="strobe"></div>
+                    <p class="text-xs text-slate-500 mt-4 text-center">Vertical spacing increases exponentially.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Check 2: Auto Marking -->
+        <section class="bg-slate-100 p-8 rounded-2xl shadow-inner">
+            <h3 class="text-xl font-bold mb-6 flex items-center gap-2 text-indigo-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Progress Check 2 (Using $v^2-u^2=2as$)
+            </h3>
+            <div class="grid gap-6">
+                <!-- Q1 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">1. Train decelerates from 40m/s to 15m/s over 400m. Calculate deceleration.</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-1-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s²</span>
+                        <button onclick="checkAnswer('q2-1', 1.72, 0.01)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-1-fb" class="feedback"></div>
+                </div>
+                <!-- Q2 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">2. Car accelerates from rest ($u=0$) at 1.2m/s² over 50m. Final velocity $v$?</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-2-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q2-2', 10.95, 0.02)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-2-fb" class="feedback"></div>
+                </div>
+                <!-- Q3 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">3. Car accelerates from 20m/s to 35m/s over 200m. Acceleration?</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-3-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s²</span>
+                        <button onclick="checkAnswer('q2-3', 2.0625)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-3-fb" class="feedback"></div>
+                </div>
+                <!-- Q4 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">4. Particle from rest reaches 20m/s in 14s. What distance ($s$) did it cover?</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-4-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m</span>
+                        <button onclick="checkAnswer('q2-4', 140)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-4-fb" class="feedback"></div>
+                </div>
+                <!-- Q5 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">5. Ball dropped from rest ($u=0$) from 70m height. $v$ just before hit? (Use $g=9.8$)</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-5-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q2-5', 37.04, 0.05)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-5-fb" class="feedback"></div>
+                </div>
+                <!-- Q6 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">6. Fruit falls and hits at 24m/s. Calculate height ($s$) of the tree. (Use $g=9.8$)</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-6-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m</span>
+                        <button onclick="checkAnswer('q2-6', 29.39, 0.05)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-6-fb" class="feedback"></div>
+                </div>
+                <!-- Q7 -->
+                <div class="bg-white p-5 rounded-lg shadow-sm">
+                    <p class="mb-3 font-medium">7. Rock falls from 600m. Calculate final speed $v$. (Use $g=9.8$)</p>
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <input type="number" step="any" id="q2-7-val" placeholder="Your answer" class="border rounded p-2 w-32 outline-indigo-500">
+                        <span class="text-sm text-slate-500">m/s</span>
+                        <button onclick="checkAnswer('q2-7', 108.44, 0.1)" class="btn-primary ml-auto">Check</button>
+                    </div>
+                    <div id="q2-7-fb" class="feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Circular Path -->
+        <section id="circular">
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">3</div>
+                <h2 class="text-3xl font-bold">Circular Motion</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-indigo-50 p-8 rounded-2xl border border-indigo-100">
+                <div class="space-y-4">
+                    <p class="text-lg font-semibold text-indigo-900 leading-snug">
+                        An object moving at a constant speed in a circular path has a constantly changing velocity.
+                    </p>
+                    <p class="text-slate-700">
+                        This is because velocity is a <strong>vector</strong> and it has <strong>direction</strong>.
+                    </p>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-indigo-500">
+                        <p class="text-slate-700 italic">
+                            "A change in velocity is an acceleration, so the object is accelerating even though its speed is constant."
+                        </p>
+                    </div>
+                </div>
+                <div class="orbit-container">
+                    <div class="orbit-path"></div>
+                    <div class="orbiting-ball"></div>
+                    <div class="absolute inset-0 flex items-center justify-center text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center px-8">
+                        Direction Changes = Acceleration
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 text-center">
+        <p>© Stematrix Physics. Accelerating your learning.</p>
+    </footer>
+
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        // Automatic Marking Logic
+        function checkAnswer(id, correct, tolerance = 0) {
+            const input = document.getElementById(id + '-val');
+            const fb = document.getElementById(id + '-fb');
+            const val = parseFloat(input.value);
+
+            fb.style.display = 'block';
+            if (isNaN(val)) {
+                fb.className = 'feedback bg-yellow-50 text-yellow-700';
+                fb.innerHTML = 'Please enter a number.';
+                return;
+            }
+
+            const diff = Math.abs(val - correct);
+            if (diff <= tolerance) {
+                fb.className = 'feedback bg-green-50 text-green-800';
+                fb.innerHTML = `<strong>Correct!</strong> The answer is ${correct}.`;
+            } else {
+                fb.className = 'feedback bg-red-50 text-red-800';
+                fb.innerHTML = `<strong>Try again!</strong> Check your calculation.`;
+            }
+        }
+
+        // Generate Strobe Visualization
+        function initStrobe() {
+            const container = document.getElementById('strobe');
+            for (let t = 0; t <= 8; t++) {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                const s = 0.5 * 12 * (t * t); 
+                ball.style.top = (s + 20) + 'px';
+                ball.style.opacity = (0.2 + (t * 0.1));
+                container.appendChild(ball);
+            }
+        }
+
+        window.onload = initStrobe;
+    </script>
+</body>
+</html>
